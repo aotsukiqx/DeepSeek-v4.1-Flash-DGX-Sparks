@@ -4350,3 +4350,71 @@ diffusion **6** (#52588 `f2f0cb2422c4`, #52522 `0c4f4069bad1`, #52121 `ebd19f140
    `~/.git-credentials` store token is dead too (HTTP 401 on `/user`), first run with no working
    credential; operator re-auth required before `git push origin main`; (c) **nothing needs a window
    today** — all three material rows are record/bookkeeping items.
+
+## 2026-11-27T12:17Z (2026-11-27 20:17 +08) — watch run #41
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~53 s — log `12:17:17Z`–`12:18:06Z`,
+`fetch_rc=0`, all legs first attempt. Alert body again the standing trigger set only (#49173
+closed + 2 comments, 87/1000 keyword hits — saturated/decorative since #35). `gh auth status` →
+**token for `aotsukiqx` invalid** (**41st consecutive REST-only run**); steps 2–3 on REST
+equivalents throughout.
+
+**Continuity**: clean — #40 (`08:17:10Z`) → this run (`12:17:17Z`), both on-slot; third on-slot
+run since the #38 restore. Orca-gap investigation item unchanged (no new gap).
+
+**Budget**: ~24 core requests this hour (script 12: 2 issue + 10 census pages; manual 12: 1
+census page + 6 PR reads + 2 #50032 commit lists + 1 #50032 meta + 2 #51967 detail) — ~half of 60.
+
+### Issues / PR — zero delta on issues; #50032 head moved (main-merge refresh only)
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **forty-first run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since run #3);
+  no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **forty-first silent
+  run**. No issue-reference search this run (standing result #49306 unchanged since 11-09;
+  budget-saver).
+- **Standing open PRs — five heads unchanged**: #51636 `f729dcac3524`, #51681 `f5b34e4938b6`,
+  #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`, #51692 `1fb31a8d9080` (its 04:21 main-merge
+  refresh recorded at #40). **#50032 head moved** `dada2d708f82` → `a84711506835` (12:05:32Z,
+  ~72 min before this poll): branch list 21/21 read, every entry since 11-20 is
+  `Merge branch 'main'` with **zero PR-side commits** — same daily main-merge refresh pattern
+  #51692 showed at #40; content unchanged, standing assessment (best decode-axis bp candidate)
+  unchanged.
+
+### sglang main — 11 new commits; 1 low-value record, 10 NO-OP
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `0d5fe00b1c1c` | #52957 | [Feat] metrics: Export total_kv_bytes_usage, the used-page share of a unified KV pool's bytes | **bp-class (low-value, record-only)** — additive gauge on the live `--enable-metrics` path (`state-tp4/launch.json:60`); directly useful for the ~6.47M-token unified-pool watch; no behavior change, no anchor risk |
+
+NO-OPs, 10: #53546 `da5836e76f29` CI runner-util scan skip · #51967 `d5753a69e82c` attention
+default→triton when FlashInfer FA2 can't serve head dims — **model-override arg surface only**
+(`arg_groups/model_override_base.py` +30/−2, `arg_groups/overrides.py` +24, +86 test; guard path
+unused on this line, DSV4 backend not touched) · #52855 `075ccb8add6d` diffusion Anima text K/V
+reuse · #51185 `b32eab5d2a99` NPU glm5 interleaved CP · #53293 `ddda5e37abee` PD-disagg
+first-token streaming (disagg unused on this line) · #53435 `fdb172c40842` CPU shm unlink ·
+#37333 `102a17d4df19` CI xeon nightly · #53513 `c26930208232` test hicache KL checkpoints ·
+#53145 `0a35f77d346e` CI XPU cache hygiene · #53516 `4c085b66d69f` docs NPU cookbook.
+
+### Cross-checks
+
+- **Census**: page 1 (100) carries the #40 head `6f449a921a8d` at index 11 ⇒ `new = 11`; oldest
+  new commit `4c085b66d69f` (08:23:10Z) landed 6 min after the #40 poll — no missed window.
+- Keyword counter: 0 of the 11 new subjects hit the key list — this slice is genuinely off-axis;
+  the script's 87/1000 remains window-cumulative page-shift noise.
+- #50032 commit list read twice (truncation then tail) — merges-only-since-11-20 confirmed by
+  both fetches; all 12 manual core responses valid JSON, no rate-limit stubs.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping unchanged from #40** (#48850 decoder-tail graph-capture contract,
+   #49625 `sgl-deepseek-recipe` rename + dynamic-tools rewrite, #53348 row-width cluster);
+   today adds only the #52957 observability note.
+3. **#50032/#51692 now rebase over main daily** — both remain content-frozen on the PR side;
+   re-read diffs before any window use; no review-side signal on either.
+4. **Operator**: (a) `~/.git-credentials` token **live again** (200 on `/user` this run — the
+   #40 blocker cleared, likely operator refresh); push executed with this commit. `gh` CLI
+   re-auth still outstanding (**41st run**); (b) Orca gap from #38 still under investigation;
+   (c) **nothing needs a window today** — the single material row is record-only.
