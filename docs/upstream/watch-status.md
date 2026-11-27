@@ -4153,3 +4153,95 @@ hit #53150) · Intel/XPU·MLU·CPU **2**.
 7. **Operator**: (a) **Orca automation silent ~6 days (11-21T04:17Z → 11-26T23:59Z, ~35 slots,
    log wiped)** — investigate the host/scheduler; (b) `gh` re-auth (**38th run**, REST-only
    throughout); (c) **nothing needs a window today** — all deltas are next-pin items.
+
+## 2026-11-27T04:17Z (2026-11-27 12:17 +08) — watch run #39
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~52 s — log `04:17:24Z`–`04:18:13Z`,
+`fetch_rc=0`, both issue legs + census leg first attempt. Alert body is the standing trigger set
+only (#49173 closed + its 2 comments, 85/1000 keyword hits — counter saturated/decorative since
+#35; 86→85 is page-shift noise, not a real drop). `gh auth status` → **token for `aotsukiqx`
+invalid** (**39th consecutive run**); steps 2–3 ran on REST equivalents throughout.
+
+**Continuity**: clean — #38 (`00:17:12Z`) → this run (`04:17:24Z`), both on-slot; the off-slot
+`23:59:43Z` catch-up run and the ~6-day automation gap were absorbed by #38's entry. Log retains
+all 11 lines (8 wiped-mode + #38 + this run).
+
+**Budget**: ~25 core requests this hour (script 12: 2 issue + 10 census pages; manual 13: 1 census
+page + 1 page-1 head re-check + 2 commit details + 8 PR reads); ended ~34/60 core. Search bucket
+separate (1 query, valid).
+
+### Issues / PR — zero delta on both
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **thirty-ninth run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since run #3);
+  no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **thirty-ninth silent
+  run**. Issue-reference search still returns exactly **#49306** (open, unmerged, unchanged since
+  `2026-11-09T12:56:58Z`).
+- **Standing open PRs — all six heads unchanged**: #51636 `f729dcac3524` (updated 11-25),
+  #50032 `dada2d708f82` (11-27T02:20 — timestamp drift only, same head), #51692 `f69760991a94`,
+  #51681 `f5b34e4938b6`, #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`. #48678/#51719 show
+  closed+merged with `updated_at` 11-20 — **stale news**, both recorded as merged with full
+  analysis in the 11-20 entries (image contract / watermark contract rows); zero delta.
+
+### sglang main — 19 new commits; 1 material (row-width cluster grows), 18 NO-OP
+
+#### Table A — material
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `a138d776b7f2` | #53348 | [Fix] attention: Size the remaining KV row bounds by the req_to_token row width | **pin-migration-class (bookkeeping/contract)** — 43 files +125/−137, the row-width/KV-table contract cluster from #38 (#53249/#52926/#53185/#51256/#53314) propagating: `deepseek_v4_backend.py` +7/−7, `verify_mask.py` +5/−5, `spec_utils.py` +4/−6, `mem_cache/allocation.py`/`allocation_sizing.py`, `model_runner.py`, `prefill_cuda_graph_runner.py`, plus mechanical sweeps across every other attention backend (flashinfer/flashmla/triton/trtllm/hip/npu). Multi-backend contract shift — **not a bp candidate** (too wide); raises anchor-drift risk for every runtime bp touching verify/mem_cache/attention backends at the next pin. No symptom on bp5. |
+
+#### Table B — notable individually-read NO-OPs
+
+| sha | PR | subject | why NO-OP |
+|---|---|---|---|
+| `f8fd250dd8e2` | #53412 | [Fix] dsa: Set max_kv_len in the FlashMLA graph test backend after #53314 | test-only (`test_flashmla_sched_meta.py` +1/−0) — cluster hygiene follow-up to #53314, no runtime surface |
+| `ea2c5cc40af9` | #53476 | [CI] dsv41: Split base accuracy evaluations into separate shards | CI-only (keyword hit, false-positive-class); no runtime change |
+
+#### Grouped NO-OPs — 16 commits in 6 buckets
+
+CI/test-infra **4** (#53307 `372967f04b42`/#53241 `e4a6f34c8b21` diffusion CI, #53008
+`052fe85cdedd` Intel XPU CI, #52416 `69de3effd9dc` AMD diffusion test) · NPU/Ascend **5**
+(#53468 `916cfc17cb25` docs, #53460 `2cb7f6c230cd` sgl-kernel NPU tag, #53451 `d48be84b2fb0`
+deepseek-v4-pro test, #52066 `20fa39b3e2d4` kimi CP, #53365 `67ae927960f0` disagg mooncake) ·
+other models/backends **3** (#39595 `94e8c3cd83de` AMD FlyDSL GDN, #53212 `93939d5534df` kimi
+PP, #53465 `c1ba77cf323a` inkling2 test) · PD/disagg/linker/elastic-EP **2** (#51780
+`9840eb3724ee` linker cache-flush sync, #33111 `c8186c7b4bd1` elastic-EP mooncake scale-down) ·
+HiCache tooling **1** (#53060 `70b38fe8d9c4` bench_multiturn args) · mem_cache other-model
+**1** (#50954 `51c77c89f889` Mamba state cap host copies).
+
+### Cross-checks
+
+- **Census**: page 1 found the #38 head `ed2e8bb14b83` at index 19, no dupes ⇒ `new = 19`;
+  **1414 + 19 = 1433** window total ✓. Page-1 head re-check stable `69de3effd9dc`
+  (`04:02:08Z`, pre-pagination) — no mid-run push.
+- Coverage: 19 shas in exactly one of Table A (1) / Table B (2) / buckets (16) — programmatic
+  assignment, sum asserts 19 ✓.
+- Keyword counter over the slice: **2 of 19** (both CI/NPU false-positive-class), missing both
+  material rows (#53348, #53412) — "subject reading is the only reliable mode" reconfirmed.
+  Script's 85/1000 decorative (saturated + non-monotone).
+- Batch integrity: all 13 manual core REST responses valid JSON (1 census + 1 head5 + 2 commit
+  details + 8 PR reads + 1 search); no 503 stubs.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **#53348** joins the row-width/KV-table contract cluster as next-pin bookkeeping: every runtime
+   bp touching `deepseek_v4_backend.py`, `verify_mask.py`, `spec_utils.py`, or
+   `mem_cache/allocation*` must re-derive anchors against a pin ≥ `a138d776b7f2`. No bp, no
+   window.
+3. **Standing — otherwise unchanged from #38**: #50032 best decode-axis bp (head stable);
+   #51636 apply-scope grew at #38, re-read diff before window use; #51692/#51681 kernel-level
+   accept fixes; #48678 image contract (merged 11-20); #51719 watermark contract (merged 11-20);
+   #48926/#45417/#50901/#50817 record-only; #45261 `6eaca42f57` blocked; #51295 `5b478f175b18`
+   free-rider; #42254 CUDA-graph persistence pin-eval; **bp6 collapse at `5e6995dd`**; decode
+   gap still has no upstream fix (verify-refactor cluster did not remove the host sync).
+4. **Tooling**: census cap saturated permanently — manual slice + page-1 re-check are the only
+   census (clean this run). Script fix (sha-snapshot census + non-zero rc + keep alert) still
+   deferred. Engram watch-axis path drifted to `mem_cache/engram/`.
+5. **Operator**: (a) **Orca gap from #38 still open for investigation** (~35 missed slots,
+   11-21→11-26; this run + #38 are back on-slot — check whether it recurs before assuming
+   resolved); (b) `gh` re-auth (**39th run**, REST-only throughout); (c) **nothing needs a
+   window today** — the only delta (#53348) is a next-pin bookkeeping item.
