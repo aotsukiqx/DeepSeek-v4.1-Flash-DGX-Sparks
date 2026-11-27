@@ -4245,3 +4245,108 @@ HiCache tooling **1** (#53060 `70b38fe8d9c4` bench_multiturn args) · mem_cache 
    11-21→11-26; this run + #38 are back on-slot — check whether it recurs before assuming
    resolved); (b) `gh` re-auth (**39th run**, REST-only throughout); (c) **nothing needs a
    window today** — the only delta (#53348) is a next-pin bookkeeping item.
+
+## 2026-11-27T08:17Z (2026-11-27 16:17 +08) — watch run #40
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~22 s — log `08:17:10Z`–`08:17:30Z`,
+`fetch_rc=0`, both issue legs + census leg first attempt. Alert body again the standing trigger
+set only (#49173 closed + its 2 comments, 87/1000 keyword hits — counter saturated/decorative
+since #35; 85→87 is page-shift re-capture noise, not relevance). `gh auth status` → **token for
+`aotsukiqx` invalid** (**40th consecutive run**); steps 2–3 ran on REST equivalents throughout.
+
+**Continuity**: clean — #39 (`04:17:24Z`) → this run (`08:17:10Z`), both on-slot; log retains all
+16 lines (8 wiped-mode + #39 + this run), no new gap. The #38 operator item (Orca silent ~6 days,
+11-21→11-26) stays open for investigation — this and #39 are the two on-slot runs since restore.
+
+**Budget**: 27 core requests this hour (script 12: 2 issue + 10 census pages; manual 15: 1 census
+page + 1 head-5 re-check + 5 commit details + 8 PR reads incl. the #51692 commit list); ended
+~31/60 core (46 remaining after the script). Search bucket separate (2 queries, valid).
+
+### Issues / PR — zero delta on issues; one PR head moved (main-merge refresh only)
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **fortieth run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since run #3);
+  no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **fortieth silent run**.
+  Issue-reference search still returns exactly **#49306** (open, unmerged, head `4e1544039e3f`,
+  unchanged since `2026-11-09T12:56:58Z`).
+- **Standing open PRs — five heads unchanged**: #51636 `f729dcac3524` (updated 11-25), #50032
+  `dada2d708f82` (11-27T02:20 — timestamp drift only, same head), #51681 `f5b34e4938b6`, #50049
+  `18eb2f92fff2`, #44028 `a61b6fe9e7e9`. **#51692 head moved** `f69760991a94` → `1fb31a8d9080`
+  (04:21:08Z, minutes after #39 recorded the old head): the commit list shows the new head is
+  `Merge branch 'main' into fix/dspark-blockwise-log-normalization` with **zero PR-side commits**
+  since 11-20 — a **main-merge refresh, content unchanged**; standing assessment (kernel-level
+  blockwise accept/resampling stabilization under logit shifts) unchanged. Consequence: it now
+  rebases over the verify-refactor cluster and the row-width sweep, so eventual merge/review
+  context shifted.
+- #48678/#51719 remain closed+merged stale news (recorded 11-20); not re-read — terminal states.
+
+### sglang main — 27 new commits; 3 material (2 pin-migration-class, 1 low-value bp-class), 24 NO-OP
+
+#### Table A — material
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `82b9b10f5de9` | #48850 | [Fix] deepseek_v4: Capture decoder-tail graphs at startup, never on a step a DP rank skips | **pin-migration-class (graph-capture contract / boot semantics)** — 7 files +356/−34: `model_executor/runner/prefill_cuda_graph_runner.py` +99/−18, `row_bucket_graph_runner.py` +10/−5, `models/deepseek_v4_replay_tail.py` +35/−7, `runtime_context.py` +6/−3, `layers/dp_attention.py` +1/−1, +205 test lines. Moves DSV4 decoder-tail graph capture from lazy in-step to startup; with `dp_size=1` the DP-skip branch is moot, but startup capture changes boot-time graph work (boot-lever direction). Touches the post-runner-split `model_executor/runner/` layout — the bp5 pin predates the split (run #37 note), so anchors need apply-checking at the next pin. No symptom on bp5. |
+| `219b6a6b91b3` | #49625 | [Feat] openai: Support DSV4.1 dynamic tools in Responses and Messages | **pin-migration-class (dependency rename/bump + serving-entrypoints feature)** — 22 files +2332/−251, merged 05:02:18Z (squash commit carries no `(#NNNNN)` ref — PR recovered by search). Renames `deepseek-recipe==0.2.0` → **`sgl-deepseek-recipe==0.2.1`** across all five `pyproject*.toml` (wheel-matrix move for the next image; aarch64 wheel exists: `cp310-abi3-manylinux_2_28_aarch64`) and rewrites the OpenAI/Anthropic serving surface (`serving_responses.py` +537/−39, `entrypoints/anthropic/serving.py` +300/−29, `serving_deepseek_recipe.py` +106/−13, `serving_chat.py` +69/−20, both protocol files). Frontend contract change on the Responses/Messages surface we serve — next-pin evaluation item for DSV4.1 tool calling, not backportable. |
+| `5f812cac13d3` | #52986 | [Perf] observability: Reuse the per-stage request latency histogram child per stage | **bp-class (low-value)** — `srt/observability/metrics_collector.py` +10/−2 (+71 test). `--enable-metrics` **is live** (`state-tp4/launch.json:60`), so the per-observe path runs per request; saves a `.labels()` lookup per record. Anchor existence at the bp5 pin: check at apply time. Record only — not a window trigger. |
+
+#### Table B — notable individually-read NO-OPs
+
+| sha | PR | subject | why NO-OP |
+|---|---|---|---|
+| `f3ff5320e926` | #52954 | [Fix] hicache: Admit a buffer-mode child whose parent was split while the parent's storage write is in flight | HiCache buffer-mode (`mem_cache/buffer_mode/pipeline.py` +4/−5 + test) — host tier disabled on this line |
+| `219ca7b0821b` | #46783 | [Test] tests: Fix tests broken by recent refactors and pytest helper collection | test-only |
+| `30238e0fd700` | #53492 | [Fix] test: Give the bare Scheduler server_args in test_scheduler_recv_skipper after #33111 | test-only |
+
+#### Grouped NO-OPs — 21 commits in 5 buckets
+
+CI/test-infra **5** (#51524 `db8c562023fd` AMD kernel tests, #53517 `144bcf56cfc0` NPU
+workflow-ref, #53483 `607e471c7837` diffusion CI re-baseline, #53007 `081ae25bbe81` Intel XPU
+PR-gate, #52971 `897043caa25f` AMD H100 diffusion scope) · NPU/Ascend **2** (#53214
+`043438926d1b` kimi-k3 graph capture, #52518 `a29904813562` kimi-k3.1 DFLASH) · other
+models/backends **5** (#52632 `6f449a921a8d` kimi-k3 SM107 all-reduce, #53491 `08177d3f96ce`
+minimax MSA-v1 — keyword false positive "indexer", #51143 `213988505816` Gemma4 W4A16 GELU,
+#52870 `b7b58a515355` minimax_sparse subpackage split, #52060 `735652e250f6` XPU Sysman) ·
+diffusion **6** (#52588 `f2f0cb2422c4`, #52522 `0c4f4069bad1`, #52121 `ebd19f140c0b`, #51189
+`53945706ff98`, #53430 `e491819e90da`, #51949 `42cd47587ef2`) · docs **3** (#53486
+`6fb9096be004`, #53444 `bde2b0be2f66`, #53175 `267dbc209f33`).
+
+### Cross-checks
+
+- **Census**: page 1 found the #39 head `69de3effd9dc` at index 27, no dupes ⇒ `new = 27`;
+  **1433 + 27 = 1460** window total ✓ (budget-saver slice — not re-paginated to cutoff; the old
+  block is immutable merge history). Contiguity: the 19 recorded #39 shas set-equal
+  census[27:46], and census[46] is the #38 head `ed2e8bb14b83` ✓. Page-1 head re-check stable
+  `6f449a921a8d` (`07:59:22Z`, pre-pagination) — no mid-run push.
+- Coverage: 27 shas in exactly one of Table A (3) / Table B (3) / buckets (21) — programmatic
+  assignment, sum asserts 27 ✓.
+- Keyword counter over the slice: **2 of 27** — one real hit (#49625 `dsv4`/`dsv4.1`), one false
+  positive (#53491 "indexer" on a minimax row); **missed #48850** ("deepseek_v4" underscore vs
+  the "deepseek-v4" hyphen key) — new counter blind spot; subject reading remains the only
+  reliable mode. Script's 87/1000 decorative (saturated + non-monotone).
+- Batch integrity: all 15 manual core REST responses valid JSON; no 503 stubs.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping grew by three**: #48850 decoder-tail graph-capture contract
+   (post-split `runner/` layout), #49625 `sgl-deepseek-recipe==0.2.1` rename + Responses/Messages
+   dynamic-tools rewrite (wheel matrix + frontend contract), joining #53348's row-width cluster
+   from #39. Every runtime bp touching verify/mem_cache/attention backends re-derives anchors
+   against a pin ≥ these.
+3. **Standing — otherwise unchanged from #39**: #50032 best decode-axis bp (head stable); #51636
+   apply-scope grew at #38, re-read diff before window use; #51692 content unchanged (main-merge
+   refresh today); #51681/#50049 kernel-level accept fixes; #48926/#45417/#50901/#50817
+   record-only; #45261 `6eaca42f57` blocked; #51295 `5b478f175b18` free-rider; #42254 CUDA-graph
+   persistence pin-eval; **bp6 collapse at `5e6995dd`**; decode gap still has no upstream fix
+   (verify-refactor cluster did not remove the host sync).
+4. **Tooling**: census cap saturated permanently — manual slice + page-1 re-check are the only
+   census (clean this run). Script fix (sha-snapshot census + non-zero rc + keep alert) still
+   deferred; keyword-counter underscore/hyphen gap (#48850 miss) added to its known limits.
+5. **Operator**: (a) Orca gap from #38 still under investigation — two on-slot runs since
+   restore; (b) `gh` re-auth (**40th run**, REST-only throughout) — **push deferred**: the
+   `~/.git-credentials` store token is dead too (HTTP 401 on `/user`), first run with no working
+   credential; operator re-auth required before `git push origin main`; (c) **nothing needs a window
+   today** — all three material rows are record/bookkeeping items.
