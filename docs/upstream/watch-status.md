@@ -4019,3 +4019,137 @@ queries, valid); raw.githubusercontent file fetches free.
 6. **Operator**: (a) `gh` re-auth (**37th run**, REST-only throughout), (b) continuity clean
    (`00:17:55Z` → `04:17:59Z`), (c) **nothing needs a window today** — zero issue delta, the only
    fleet-relevant item (#51961) is a pin-time measurement.
+
+## 2026-11-27T00:17Z (2026-11-27 08:17 +08) — watch run #38
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, 13.4 s — log `00:17:12Z`–`00:17:24Z`,
+`fetch_rc=0`, both issue legs + census leg first attempt. Alert body is the standing trigger set
+only (#49173 closed + its 2 comments, 86/1000 keyword hits — counter saturated/decorative since
+#35). `gh auth status` → **token for `aotsukiqx` invalid** (**38th consecutive run**); steps 2–3
+ran on REST equivalents throughout.
+
+**Continuity — ~6-day automation gap (operator attention)**: the log held only **8 lines** at run
+start (wiped — normally content persists across gaps), and between #37 (`2026-11-21T04:17:59Z`)
+and `2026-11-26T23:59:43Z` there are **zero recorded runs** — ~35 missed cron slots. The
+`23:59:43Z` 11-26 run is off-slot (:59, not :17Z), raised the standing alert, and no session acted
+on it (no doc entry) — likely a manual/catch-up execution. This run (#38) is the `00:17Z` slot.
+The gap explains the 348-commit batch below; it is an Orca-automation/host problem, not fixable
+from this repo.
+
+**Budget**: ~35 core requests this hour (script 12: 2 issue + 10 census pages; manual 23: 4 census
+pages + 1 page-1 head re-check + 10 commit details + 6 PR reads + 2 PR commit lists); ended
+**18/60** core. Search bucket separate (1 query, valid). raw.githubusercontent fetch free.
+
+### Issues / PR — zero issue delta; #51636 content advanced, #50032 refresh-only
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **thirty-eighth run** identical to the close second. No new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **thirty-eighth silent
+  run**. Issue-reference search still returns exactly **#49306** (open, unmerged, unchanged since
+  `2026-11-09T12:56:58Z`).
+- **#51636 (dsv41-flash decode overlap PR)** — head moved `0a7f817a` → **`f729dcac3524`** with
+  **real new PR-side content** (5 commits 11-21T09:04Z→11-24T09:39Z: buffer-registry host-count
+  branch test, HIP MQA initializer after WO-A, checkpoint mapping by header not filename, drop
+  per-prefill `empty_cache` + MXFP4 row-slicing test, "capture the larger row buckets up front
+  again"). Standing assessment (decode-axis bp candidate) holds but the apply-scope grew —
+  re-read the diff before any window use.
+- **#50032 (best decode-axis bp)** — head moved `2b1b4af642` → `dada2d708f82` (`updated
+  2026-11-27T00:01:48Z`), but the commit list shows **main-merge refreshes only** (6 `Merge branch
+  'main'` 11-24→11-26); last real PR-side commit still `b14f24aed2d7` (11-17). Content unchanged.
+- Remaining standing PRs unchanged: #51692 (`f69760991a94`), #51681 (`f5b34e4938b6`),
+  #50049 (`18eb2f92fff2`), #44028 (`a61b6fe9e7e9`, ≤ 11-20/11-18). Terminal merges not re-read.
+
+### sglang main — 348 new commits (post-gap batch); 39 material shas in 17 rows, 11 notable NO-OPs, 298 grouped
+
+#### Table A — material
+
+| sha | PR | subject | class / note |
+|---|---|---|---|
+| `7c340037b242` | #53032 | [Perf] [NVIDIA] dsv41: Lift 1024-row decode limits in fused mHC post and FlashInfer MXFP8 autotune | **watch / pin-evaluation (decode-axis)** — `models/deepseek_v4.py` +3, `model_executor/runner/base_runner.py` +15, `flashinfer_autotune.py` +14, `mhc_post_combine_norm_decode.py` kernel. DSV4-specific decode row-cap lift + runner/autotune interplay. Pin-time decode-profile measurement item |
+| `9135507c1ce6` | #52184 | [Refactor] speculative: Share one verify logits-adjust stage across EAGLE, NGRAM, DSpark and DFlash | **pin-migration-class** — lead of the verify-path restructure cluster with `73ee961c9e41` #52174 (one target-verify ring), `83b892e4146c` #52164 (VerifyAccept commit), `9de5f373b1d0` #52159 (one logit-adjust/truncated-sampling definition). Rewrites `speculative/target_verify.py` (new), `eagle_utils.py` +72/−27, and `dspark_components/dspark_{verify,planner,worker_v2}.py`. **This is the decode-gap attribution site restructured upstream** — no sync removal in the messages; next pin must re-derive the r3 V1 revert (#48833) conflicts and re-profile; #50032 bp rebase surface changed |
+| `b2ce7f8811bc` | #46784 | [Perf] speculative: Fill the DSA MTP draft's prefill KV cache without attention for all but the last token | **watch / pin-evaluation (prefill-axis)** — +1240/−47 across `deepseek_nextn.py` (our draft model), `dsa_indexer{,_kpool}.py`, `deepseek_common/forward_mha.py`, `eagle_worker_v2.py`. Prefill-axis work on our draft path; too wide for bp |
+| `751009f22e10` | #52904 | [Fix] mem_cache: Clip a unified-memory request's decode by the shared arena alone | **bp-class if symptom (record-only)** — `mem_cache/kv/alloc/chain.py` +8/−11; **GB10 is UMA** so this is literally our memory class. No observed over-long-decode symptom; check anchor at apply time |
+| `62891face2ac` | #53249 | [Refactor] mem_cache: Own the req_to_token row width on the pool as `row_width` | **pin-migration-class (contract cluster)** — with `4a70f3760be5` #52926 (rows sized from per-decode allocation reach), `098d5e9b1efd` #53185 (per-request tables sized from row width), `93edbeb3a15f` #51256 (row resets across static KV storage swaps), `c6b72da53d04` #53314 (all 14 attention backends derive KV table bounds from the pool — incl. `dsa_backend`, `flashinfer_mla`, `flashmla`). Behavior-neutral individually but moves the KV-pool sizing contract every bp in `mem_cache/` anchors on |
+| `fbb46d0fab56` | #52570 | [Perf] sampling: Reuse the sampler params of an unchanged batch | **watch / pin-evaluation (decode host-overhead)** — decode-axis host work; lands on top of the sampling restructure series `779d4a7bb24e` #52270 (per-step seeds/mask rows, drops SamplingBatchInfo filter/merge), `1bad592d4c02` #52185 (ordered adjustment pipeline), `3117f5801752` #52170 (per-step sampler params), `55299713c246` #52192 (grammar-mask pipeline stage), `7df7c0972f91` #52158 (per-step watermark rows) — the series itself is pin-migration bookkeeping |
+| `e96e96757018` | #52054 | [Feat] speculative: Apply exact per-row sampling penalties in verify | **next-pin absorb list grows** — with `d643847f0097` #52035 (per-request penalty-history pool). Extends the #47020 `ed939d6ac280` / #51788 `c95fb12bb8c2` spec-penalty axis; still inert unless proxy traffic sends presence/frequency/repetition penalties (standing #33 question). Absorb-all-at-pin; retarget `sampling/penalties.py` per #52002 |
+| `03c1c7691158` | #52709 | [Fix] cuda-graph: Size the default decode graph ceiling to the per-rank running limit | **watch (boot/graph sizing default)** — `arg_groups/memory_hook.py` +5/−7 default change. Affects decode graph capture ceiling (boot time + memory). Check whether our launch sets `cuda_graph_max_bs` explicitly before valuing |
+| `f2d0e6d50e40` | #51348 | [Perf] [NVIDIA] deep_select: Opt-in multi-wave cluster top-k for long-tailed rows | **watch / pin-evaluation (opt-in)** — `kernels/ops/attention/deep_select.py` behind new `SGLANG_DEEP_SELECT_MULTIWAVE` `EnvBool(False)`; on our DSA select path, default-off |
+| `b563de5bc03b` | #50929 | [Fix] dsa: Make metadata kernel batch size a runtime arg to avoid per-bs Triton recompiles | **bp-class (record; apply only in window)** — `kernels/ops/attention/dsa/metadata.py` +7/−4, tiny and isolated; DSA metadata kernel compile hygiene on our path |
+| `c59dfc02ccf0` | #39380 | [Feat] xgrammar: Support Lark grammars and bump to 0.2.9 | **image-contract bookkeeping** — dependency bump counts per runbook: moves the wheel matrix at the next image build (AMD side already pinned `apache-tvm-ffi==0.1.11` for it, #52873). Check `xgrammar==0.2.9` aarch64 wheel availability at pin |
+| `b9df1cd4b14c` | #50299 | [Fix] speculative: Reject unsupported DFLASH and DSpark step counts | **record-only** — dspark config validation hardening; our step counts are supported, inert |
+| `bdbfd879da4f` | #43544 | [Fix] function_call: Match the first buffered call in DeepSeek V3/V3.1 streaming | **record-only cluster** — DeepSeek-family streaming parser fix (our parser family) + `5ceb14e1adb8` #50615, `9bb13b745bd2` #41039, `752473e61b00` #36691, `30a3796ca815` #52952, `95d86324f7f4` #49885, `67b442f4f921` #50709 (function_call/parser/io_struct robustness). No observed proxy symptom; revisit if tool-call streaming misbehaves |
+| `c4af57ff93f3` | #33814 | [Fix] scheduler: Fix context-boundary max_new_tokens clipping | **record-only cluster** — scheduler robustness with `24b4950314f8` #50088 (unprefilled chunk in load), `c7e8a6ea182f` #50955 (capped-chunk rest in prefill budget), `e1dbd0ed451a` #52510 (release finished prefill before observers), `c569c43446c2` #51398 (repeated/retried memory release), `2ad1c939a5c3` #50546 (**environ: reject invalid env values — small boot-risk if any SGLANG_* value we set is newly "invalid"**), `b34a52fcb87a` #52277 (secure RNG filler seeds). bp only if a symptom appears |
+
+#### Table B — notable individually-read NO-OPs
+
+| sha | PR | subject | why NO-OP |
+|---|---|---|---|
+| `dd87c5fd0b19` | #46248 | [Feat] hicache: Add unified Engram store and support Qwen4-Exp | host-tier/mooncake-L3 gated (off here). **Watch-axis drift**: engram now lives at `mem_cache/engram/` (new module), not `layers/engram.py`; the script's AXES comment is stale. Pairs with open #44028 (Engram precompute 10/N) |
+| `124c741c8c47` | #53024 | [Perf] [NVIDIA] DSA: Enable DCP top-k merge for DCP groups of 2 and 4 | `dsa_dcp_sharded.py` docstring: "DSA indexer top-k under **decode context parallelism**" — CP-scheme, our line is pure TP `dp_size=1` |
+| `7a477ebe3aab` | #52173 | [Perf] custom-all-reduce: Map each peer graph-input allocation once at registration | TP4-relevant surface (CAR) but minor graph-path perf; pin-eval note only |
+| `e9167b2869e1` | #51512 | [Feat] flashinfer-autotune: Persist single-rank tactics in FlashInfer's managed v2 store | pairs with #53032's autotune changes; boot/tuning hygiene, default-path impact unmeasured |
+| `23965658c955` | #53152 | [Feat] mem_cache: Build the Rust tree core from an empty index tensor instead of a device string | radix-core init detail; no behavior shift here |
+| `b959096ecfac` | #51957 | [Feat] scheduler: Load-scaled class boundary and token budget for shortest-prefill-first | **policy-gated** — line runs default fcfs (no `--schedule-policy` in this checkout) |
+| `5c7aa3b66e5e` | #52257 | [Fix] moe: Honor swiglu_limit in FlashInfer TRT-LLM BF16 | swiglu_limit not used by DSV4 MoE |
+| `0b56532a03e3` | #51885 | [Perf] moe/humming: Reduce host overhead in prepare_buffers | humming MoE backend, not ours (`b12x_next`) |
+| `e6fe9be94765` | #53107 | [Fix] dsa: Drop the stale act_quant argument from the KPool skip-logits K-cache fill | DSA hygiene fix, no symptom here; kpool path note for pin |
+| `b1ef3a60797a` | #50804 | [Refactor] models: prune dead code in srt models and layers (2/4) | with `6a4e10a0ee64` #50803 (1/4, runtime core): prune series — check `models/deepseek_v4.py` anchor drift at pin |
+| `ed2e8bb14b83` | #52936 | [Perf] [NVIDIA] diffusion/pixelumm: Fuse block-FP8 act quant on SM103 | diffusion; recorded as the **new window head** |
+
+#### Grouped NO-OPs — 298 commits in 16 buckets
+
+diffusion surface **69** · CI/test-infra/benchmarks **56** · docs/cookbook/blog **29** ·
+other models/backends **28** (kimi/qwen/glm/gigachat/hunyuan/muse/inkling/nemotron/marlin/GDN/
+mamba/QSA/KDA/embedding) · AMD/gfx/ROCm/aiter **23** · PD/disagg/transport/linker/mooncake **23**
+(incl. #49466 "DSpark draft KV with the last transfer layers" — mooncake/PD path only) ·
+NPU/Ascend/CANN **14** (incl. #50205 DSV4.1-on-Ascend, #38860 NPU-DSpark, #52975/#46013 NPU
+DSV4-Flash CI toggles) · scheduler/spec/mem_cache misc **11** (incl. #52452 DFlash committed
+block, #48592 NGRAM, #50150 OOT graph backends 3/3, #53147 PD busy counter, #52959 SWA retire) ·
+rust-server/sgl-router **11** · deterministic/quant/kernels hygiene **8** (int64-offsets family
+#51196/#51199/#51148, H20 #51220, Prims-TS #52451 gated) · EPLB/kv-events/paged-experts/kv-shard
+**7** · HiCache/HiSparse/L3 **6** (host tier off) · CP/PP parallel **4** ·
+frontend/tokenizer/grammar **4** · kernel_plugins/megakernel **3** (incl. false-positive `verify`
+hit #53150) · Intel/XPU·MLU·CPU **2**.
+
+### Cross-checks
+
+- **Census (manual, the only census since saturation)**: 4 pages to the #37 head
+  `8396d60a14ef` (index 348), no dupes ⇒ `new = 348`; **1066 + 348 = 1414** window total ✓.
+  Page-1 head re-check stable `ed2e8bb14b83` (`00:17:04Z`, pre-pagination) — no mid-run push.
+- Coverage: programmatic assignment puts all 348 shas in exactly one of Table A (39) / Table B
+  (11) / buckets (298); assert `39+11+298 = 348` ✓.
+- Keyword counter over the slice: **26 of 348**, of which ~19 are false positives (NPU/AMD/
+  diffusion/gdn/test rows). It caught only the verify-refactor cluster, #53032, #52054, #46248;
+  it **missed** #46784, #52904, the row-width cluster, #52570, #52709, #51348, #50929, the
+  xgrammar bump — "subject reading is the only reliable mode" reconfirmed. Script's 86/1000 is
+  decorative (saturated + non-monotone).
+- Batch integrity: all 23 manual core REST responses valid JSON (4 census + 1 head5 + 10 commit
+  details + 6 PR reads + 2 PR commit lists), no 503 stubs; `c6b72da53d04` file list truncated at
+  14 files (backend sweep) — sufficient for classification.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Decode axis**: #53032 (dsv41 decode-limit lift) + #52570 (sampler-params reuse) are new
+   pin-time measurement items; #51348 (`SGLANG_DEEP_SELECT_MULTIWAVE`) and #50929 (dsa metadata
+   runtime bs, bp-class) recorded. **The verify-refactor cluster (#52159/#52164/#52174/#52184)
+   restructures the dspark verify site without removing the host sync** — decode gap still has no
+   upstream fix; next pin must re-derive r3 (#48833) conflicts and re-profile before any bisect.
+3. **Prefill axis**: #46784 (DSA MTP draft prefill KV fill) joins #51961/#44588 as draft-path
+   re-check items at the next pin.
+4. **Pin bookkeeping**: row-width/KV-table contract cluster (#53249/#52926/#53185/#51256/#53314)
+   + sampling restructure series are anchor-drift risk for every runtime bp; penalty absorb list
+   grows (#52054/#52035); xgrammar 0.2.9 enters the image contract (aarch64 wheel check);
+   #52904 stays bp-if-symptom (UMA).
+5. **Standing — otherwise unchanged from #37**: #50032 best decode-axis bp (main-merge refresh
+   only); **#51636 content advanced — re-read diff before window use**; #51692/#51681
+   kernel-level accept fixes; #48678 image contract; #51719 watermark contract;
+   #48926/#45417/#50901/#50817 record-only; #45261 `6eaca42f57` blocked; #51295 `5b478f175b18`
+   free-rider; #42254 CUDA-graph persistence pin-eval; **bp6 collapse at `5e6995dd`**.
+6. **Tooling**: census cap saturated permanently — manual slice + page-1 re-check are the only
+   census (clean this run). Script fix (sha-snapshot census + non-zero rc + keep alert) still
+   deferred. Engram watch-axis path drifted to `mem_cache/engram/`.
+7. **Operator**: (a) **Orca automation silent ~6 days (11-21T04:17Z → 11-26T23:59Z, ~35 slots,
+   log wiped)** — investigate the host/scheduler; (b) `gh` re-auth (**38th run**, REST-only
+   throughout); (c) **nothing needs a window today** — all deltas are next-pin items.
