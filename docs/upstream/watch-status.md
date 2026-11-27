@@ -4418,3 +4418,65 @@ first-token streaming (disagg unused on this line) · #53435 `fdb172c40842` CPU 
    #40 blocker cleared, likely operator refresh); push executed with this commit. `gh` CLI
    re-auth still outstanding (**41st run**); (b) Orca gap from #38 still under investigation;
    (c) **nothing needs a window today** — the single material row is record-only.
+
+## 2026-11-27T16:17Z (2026-11-28 00:17 +08) — watch run #42
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~57 s — log `16:17:22Z`–`16:18:18Z`,
+`fetch_rc=0`, all legs first attempt. Alert body the standing trigger set only (#49173
+closed + 2 comments; 91/1000 keyword hits — saturated/decorative since #35). `gh auth status` →
+**token for `aotsukiqx` invalid** (**42nd consecutive REST-only run**); steps 2–3 on REST
+equivalents throughout.
+
+**Continuity**: clean — #41 (`12:17:17Z`) → this run (`16:17:22Z`), both on-slot. Orca-gap
+investigation item unchanged (no new gap).
+
+**Budget**: ~21 core requests this hour (script 12: 2 issue + 10 census pages; manual 9: 1 census
+page + 1 head-5 re-check + 6 PR reads + 1 commit detail) — a third of 60.
+
+### Issues / PR — zero delta on both
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **forty-second run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since run #3);
+  no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **forty-second silent
+  run**. No issue-reference search this run (standing result #49306 unchanged since 11-09;
+  budget-saver).
+- **Standing open PRs — six heads unchanged, none merged**: #51636 `f729dcac3524`,
+  #51681 `f5b34e4938b6`, #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`, #51692 `1fb31a8d9080`,
+  #50032 `a84711506835`. Note: **no main-merge refresh landed on #50032/#51692 this window**
+  (`updated_at` frozen at 12:06Z / 04:21Z) — first window since #40 without a daily rebase on
+  either; content assessments unchanged.
+
+### sglang main — 8 new commits; 0 material, all NO-OP
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `4791be0149a4` | #52437 | [Fix] hicache: Wait for stream-fenced write-back copies before reporting idle | NO-OP — HiCache write-back idle fence; host tier disabled on this line (same class as #49666) |
+| `944feb4ed9f7` | #50021 | [Fix] nemotron: Apply the NemotronH defaults to Nemotron 3 Nano Omni | NO-OP — other model |
+| `c17042d2fd03` | #53557 | [Perf] [NVIDIA] inkling2: Gate low-M MXFP8 MoE grouped GEMM on SM121 to T=1 | NO-OP — inkling2 model path; SM121 mention is their kernel's gate |
+| `b61f48594ef2` | #53532 | [Test] inkling2: Add Inkling-2-Mini e2e test | NO-OP — test, other model |
+| `8c6a3e280c38` | #53370 | [Perf] [NVIDIA] inkling2: SM120 low-M NVFP4 MoE grouped GEMM and fused quant | NO-OP — inkling2 model path |
+| `efe49b44e9d4` | #53369 | [Perf] [NVIDIA] inkling2: SM120 low-M MXFP8 MoE grouped GEMM and BF16 combine | NO-OP — inkling2 model path |
+| `ddbb891e4244` | #53368 | [Perf] [NVIDIA] inkling2: SM120 low-M MoE routing and metadata | NO-OP — **file-scope verified**: 5 of 7 files under `inkling2/`/`inkling_common/`; only shared touch is `kernels/ops/moe/__init__.py` +12 (additive op registration, no existing-op change) |
+| `57f3402f1994` | #53554 | [Fix] test: Stub flush_wrapper in the PP loop stage-capacity test | NO-OP — test-only, PP |
+
+### Cross-checks
+
+- **Census**: page 1 (100) carries the #41 head `da5836e76f29` at index 8 ⇒ `new = 8`;
+  **1471 + 8 = 1479** window total ✓. Head-5 re-check stable `4791be0149a4` (15:23:18Z) — no
+  mid-pagination push. Oldest new commit `57f3402f1994` (12:28:18Z) landed 10 min after the #41
+  poll — no missed window.
+- Keyword counter 87 → 91 (+4): exactly the four inkling2 SM120/SM121 rows — **all false
+  positives**; the slice carries 0 material rows. Per-commit subject reading confirmed the
+  file-scope question on the only ambiguous row (#53368) with its commit detail.
+- All 9 manual core responses valid JSON, no rate-limit stubs.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping unchanged from #41** (#48850 decoder-tail graph-capture contract,
+   #49625 `sgl-deepseek-recipe` rename + dynamic-tools rewrite, #53348 row-width cluster,
+   #52957 kv-pool gauge); this slice adds nothing.
+3. **Operator**: (a) `gh` CLI re-auth still outstanding (**42nd run**); (b) Orca gap from #38
+   still under investigation; (c) **nothing needs a window today** — zero material rows.
