@@ -4480,3 +4480,60 @@ page + 1 head-5 re-check + 6 PR reads + 1 commit detail) — a third of 60.
    #52957 kv-pool gauge); this slice adds nothing.
 3. **Operator**: (a) `gh` CLI re-auth still outstanding (**42nd run**); (b) Orca gap from #38
    still under investigation; (c) **nothing needs a window today** — zero material rows.
+
+## 2026-11-27T20:17Z (2026-11-28 04:17 +08) — watch run #43
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~14 s — log `20:17:16Z`–`20:17:30Z`,
+`fetch_rc=0`, all legs first attempt. Alert body the standing trigger set only (#49173
+closed + 2 comments; 91/1000 keyword hits — saturated/decorative since #35). `gh auth status` →
+**token for `aotsukiqx` invalid** (**43rd consecutive REST-only run**); steps 2–3 on REST
+equivalents throughout.
+
+**Continuity**: clean — #42 (`16:17:22Z`) → this run (`20:17:16Z`), both on-slot (the `20:17:xxZ`
+log block is this run, initiated 04:17 +08). Orca-gap investigation item unchanged (no new gap).
+
+**Budget**: ~20 core requests this hour (script 12: 2 issue + 10 census pages; manual 8: 1 census
+page + 1 head-5 re-check + 6 PR reads) — a third of 60.
+
+### Issues / PR — zero delta on both
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **forty-third run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since run #3);
+  no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **forty-third silent
+  run**. No issue-reference search this run (standing result #49306 unchanged since 11-09;
+  budget-saver).
+- **Standing open PRs — six heads unchanged, none merged**: #51636 `f729dcac3524`,
+  #51681 `f5b34e4938b6`, #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`, #51692 `1fb31a8d9080`,
+  #50032 `a84711506835`. `updated_at` frozen on all six — **second consecutive window with no
+  main-merge refresh on #50032/#51692**; content assessments unchanged.
+
+### sglang main — 5 new commits; 0 material, all NO-OP
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `4f1fa3ad050c` | #53602 | [Doc] cookbook: Refresh NEW tags on diffusion pages | NO-OP — docs |
+| `599e220a53c0` | #53171 | [Doc] cookbook: Rename the VLA section to Action Models and add a Robotics & Physical AI index | NO-OP — docs |
+| `87c79ddb5713` | #53312 | [Fix] diffusion: Warm up each BCG benchmark run at its own quality | NO-OP — diffusion (standing NO-OP class) |
+| `f3be83947a6a` | #52899 | [Perf] diffusion: Build every head-group copy width when the Ulysses pipeline first plans | NO-OP — diffusion |
+| `ed2b854a1609` | #53452 | [Perf] diffusion/magi2: Run the text encoder on the GPU, streamed layer by layer | NO-OP — diffusion/magi2 |
+
+### Cross-checks
+
+- **Census**: page 1 (100) carries the #42 head `4791be0149a4` at index 5 ⇒ `new = 5`;
+  **1479 + 5 = 1484** window total ✓. Head-5 re-check stable `4f1fa3ad050c` (17:45:49Z) — no
+  mid-pagination push. Oldest new commit `ed2b854a1609` (17:00:03Z) landed ~42 min after the #42
+  poll (16:18:18Z) — no missed window.
+- Keyword counter 91 → 91 (0): docs/diffusion slice carries 0 keyword hits — consistent; slice
+  read per-commit, 0 material rows.
+- All 8 manual core responses valid JSON, no rate-limit stubs.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping unchanged from #42** (#48850 decoder-tail graph-capture contract,
+   #49625 `sgl-deepseek-recipe` rename + dynamic-tools rewrite, #53348 row-width cluster,
+   #52957 kv-pool gauge); this slice adds nothing.
+3. **Operator**: (a) `gh` CLI re-auth still outstanding (**43rd run**); (b) Orca gap from #38
+   still under investigation; (c) **nothing needs a window today** — zero material rows.
