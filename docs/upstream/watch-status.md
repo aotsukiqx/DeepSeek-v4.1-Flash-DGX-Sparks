@@ -4882,3 +4882,68 @@ Residual individually-read NO-OPs:
    absorb (correctness hardening, no perf claim on our path); decode gap attribution (dspark
    verify host-sync) unchanged: the tree-sampling int64 overflow fix is out of reach at our
    batch scale and does not touch the sync site.
+
+## 2026-11-28T16:17Z (2026-11-29 00:17 +08) — watch run #48
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~16 s — log `16:17:18Z`–`16:17:33Z`,
+`fetch_rc=0`, all legs first attempt; census leg healthy (`97/1000`, no `? ?`). Alert body the
+standing trigger set only (#49173 closed + 2 comments; keyword counter saturated/decorative
+since #35). `gh auth status` → **token for `aotsukiqx` invalid** (**48th consecutive REST-only
+run**); steps 2–3 on REST equivalents throughout.
+
+**Continuity**: clean — #47 (`12:17:27Z`) → this run (`16:17:18Z`), both on-slot; no log gaps
+since #38's wipe. No push backlog: `origin/main..main` empty before this run (local head
+`7175975` = run #47's commit).
+
+**Budget**: ~21 core requests this hour (script 12: 2 issue + 10 census pages; manual 9:
+1 census page + 1 commit detail (#53586) + 6 PR reads + 1 head-5 re-check); #49174 reference
+search on the separate search quota. All responses valid JSON, no rate-limit stubs.
+
+### Issues / PR — issue delta zero; five watched heads frozen
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **forty-eighth run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since
+  run #3); no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **forty-eighth
+  silent run**. Reference search re-run this window (search quota): still exactly one
+  referencing PR, **#49306 open/unmerged** (`head 4e1544039e3f`, `updated_at` frozen
+  2026-11-09) — no change.
+- **Standing open PRs — five heads byte-identical to #47, none merged**: #51636 `f729dcac3524`,
+  #51681 `f5b34e4938b6`, #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`, #51692 `1fb31a8d9080`
+  (`updated_at` frozen on all five).
+
+### sglang main — 6 new commits; 0 material (all NO-OP)
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `8f77620bfa72` | #53586 | [Perf] mem_cache: Lease only the restore windows on Mooncake lookups | NO-OP — mooncake L3 store; files verified `mem_cache/storage/mooncake_store/mooncake_store.py` +41/−2 + new unit test only; host tier off; keyword false positive |
+| `065e90610761` | #45394 | [Feat] diffusion/disaggregation: Add declarative stage deployments | NO-OP — diffusion + PD disagg, both off-line |
+| `cb67f16f02a3` | #53501 | [Perf] diffusion/magi2: Run the adapters on each rank's own rows | NO-OP — diffusion |
+| `7aa8a99d7271` | #43652 | [Fix] diffusion: Reject unservable LLaDA-Image edits at request validation | NO-OP — diffusion |
+| `01656b480f0a` | #51564 | [Fix] security/diffusion: Block arbitrary file writes via extra_sampling_params in /rollout/generate | NO-OP — diffusion endpoint hardening; `/rollout/generate` not on our OpenAI serving surface |
+| `3cf39c182219` | #50948 | [Fix] mooncake: Report L3 bandwidth from the bytes each call moved | NO-OP — mooncake L3; keyword false positive |
+
+### Cross-checks
+
+- **Census**: delta window base = #47 poll end (`12:17:38Z`); census page 1 — #47 head
+  `2800baa29705` found at index 6, all 6 new shas above it contiguous; oldest new
+  `3cf39c182219` @ `14:26:10Z` (~2 h after the poll) — no missed window. Slice = 6;
+  **1568 + 6 = 1574** window total ✓. Head-5 re-check after triage: head still
+  `8f77620bfa72` (`15:55:45Z`) — no mid-run push.
+- Keyword counter 97 → 97 (0): decorative since #35. Hand-counted over the slice: exactly
+  2 hits (#53586, #50948 — both `mooncake`), **both false positives**; 0 material rows —
+  per-commit subject reading confirms no misses (4 diffusion rows carry no keywords).
+- Batch integrity: 1 commit-detail + 6 PR JSONs + census page all parsed.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping unchanged from #47** (zero new material rows): prior items stand
+   (#50787 JIT audit, #52565 penaltylib retarget + `urllib3>=2.3` floor, #50032 +
+   `SGLANG_OPT_FREEZE_ENV_READS` env audit, #43917 dsa TileLang watch, #48850, #49625,
+   #53348/#53453, #52957, #52406, #52964, #53464).
+3. **Operator**: (a) `gh` CLI re-auth still outstanding (**48th run**); (b) Orca gap from #38
+   still under investigation; (c) **nothing needs a window today** — window was pure
+   diffusion/mooncake churn, none of it on the serving line; decode gap attribution (dspark
+   verify host-sync) unchanged.
