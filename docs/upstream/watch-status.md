@@ -4620,3 +4620,91 @@ Grouped NO-OPs (6): CI/test-only `1b81e8331bb0` (#53634), `75449909b64a` (#53642
 3. **Operator**: (a) `gh` CLI re-auth still outstanding (**44th run**); (b) Orca gap from #38
    still under investigation; (c) **nothing needs a window today** — all four material rows are
    next-pin bookkeeping, none is a live defect on the bp5 line.
+
+## 2026-11-28T04:17Z (2026-11-28 12:17 +08) — watch run #45
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~15 s — log `04:17:11Z`–`04:17:25Z`,
+`fetch_rc=0`, all legs first attempt. Alert body the standing trigger set only (#49173
+closed + 2 comments; 91/1000 keyword hits — saturated/decorative since #35). `gh auth status` →
+**token for `aotsukiqx` invalid** (**45th consecutive REST-only run**); steps 2–3 on REST
+equivalents throughout.
+
+**Continuity**: clean — #44 (`00:17:16Z`) → this run (`04:17:11Z`), both on-slot. Orca-gap
+investigation item from #38 unchanged (no new gap).
+
+**Budget**: ~30 core requests this hour (script 12: 2 issue + 10 census pages; manual 18:
+2 census pages + 8 commit details + 6 PR reads + 1 head-5 re-check + 1 PR-#49182 state
+re-confirm).
+
+### Issues / PR — issue delta zero; **#50032 MERGED (the delta that matters)**
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **forty-fifth run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since run #3);
+  no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **forty-fifth silent
+  run**. No issue-reference search this run (standing result #49306 unchanged since 11-09;
+  budget-saver).
+- **#50032 — MERGED 2026-11-28T01:22:34Z** as **`616acaa0abc3`** (PR head `a84711506835`, the
+  frozen head from #44 — merged verbatim, `updated_at == merged_at`). This was the tracked
+  **best decode-axis bp candidate** (since run #28): bp candidacy is now moot — the next pin
+  absorbs it for free. See material row below.
+- **Standing open PRs — five heads byte-identical to #44, none merged**: #51636 `f729dcac3524`,
+  #51681 `f5b34e4938b6`, #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`, #51692 `1fb31a8d9080`
+  (`updated_at` frozen on all five). Watch list shrinks 6 → 5.
+
+### sglang main — 20 new commits; 2 material (one landed PR, one watch row)
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `616acaa0abc3` | #50032 | [Perf] scheduler: Cut per-step host work in the batch-1 speculative decode loop | **pin-migration — landed** (was our top decode-axis bp candidate): 12 files +~200, incl. `sampling_batch_info.py` (`copy_for_forward` fast path now unconditional — deletes `_fast_copy_enabled`, which gated on EAGLE+topk==1+`moe_ep_size==1`, so DSPARK never took it at the pin), `environ.py` (**new `SGLANG_OPT_FREEZE_ENV_READS`** env memoization — add to the next pin's env audit), `schedule_batch.py`/`scheduler.py` (itemgetter batch snapshot), `cuda_graph_buffer_registry.py`, `draft_worker_common.py` +24, `dspark_components/dspark_draft.py` +6. Cuts **scheduler/draft host work only — not the ~44 ms verify `cudaEventSynchronize`** ⇒ decode-gap attribution unchanged; measure, don't assume a delta (per #28: pin's `SamplingBatchInfo` field set differs) |
+| `2aa2b83678d3` | #43917 | [Perf] dsa: Split topk across CTAs for small CUDA BF16 TileLang sparse decode | **watch / pin-evaluation** — decode-path kernel perf on the dsa surface: `kernels/ops/attention/dsa/tilelang_kernel.py` +37 + unit test. Keyword-invisible (subject says "dsa"/"TileLang", no dsv4 token); on-path status at pin `8817f63c` **unverified** (apply-check deferred per policy). If the pin's SM120 decode runs this kernel, it is a decode A/B candidate for the next authorised window |
+
+Residual individually-read NO-OPs:
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `71b149cb3009` | #53553 | [Feat] mem_cache: Support the Rust tree core for KV cache sharding | NO-OP — KV-cache sharding/PD off on this line (`kv_shard_hook.py`, `rust_tree_core/adapter.py`); rides the mem_cache pin-churn cluster (#48009–#48014, #53464) |
+| `0230780a2e63` | #53408 | [Fix] unified_cache: Serialize the Rust toolchain query so every rank picks the same TreeCore | NO-OP — TreeCore/unified-cache Rust path not enabled; boot-robustness class (`tree_core_registry.py`, `rust_extensions/loader.py`) |
+| `29e67c3294f8` | #53454 | [Fix] scheduler: Apply one request length policy across the scheduler, the tokenizer manager, and the Rust frontend | NO-OP for the mechanism — admission-time request-length policy (tokenizer manager / frontends / multimodal), does **not** touch abort-time `finished_len` ⇒ no #49174 relevance; note heavy `scheduler.py` +32 / `managers/utils.py` +97 anchor churn for the pin |
+| `1d24a9c8304f` | #53665 | [Fix] srt/speculative: Use the allocator's new-token count to guard DFlash KV length copies | NO-OP — 2 lines in `dflash_info_v2.py`, DFlash drafter (we run dspark) |
+| `85d82e2a5cd4` | #53622 | [Perf] sgl-router: encode DeepSeek-V4/V4.1 prompts through the L1 tokenizer cache | NO-OP — Rust router component, not deployed on this line; the slice's only keyword hit, false positive |
+| `098c51af2e24` | #53646 | [Refactor] speculative: Pass the EAGLE draft graph's greedy variant explicitly | NO-OP — EAGLE-scoped |
+| `41856be89e3a` | #53647 | [Perf] xing4_0: Cache tool indices across streaming tool blocks | NO-OP — other model's frontend |
+| `8d4ad5230c5d` | #53658 | [Fix] beam-search: Address K/V past 2^31 elements in the shared-context kernel | NO-OP — beam search not on line |
+| `f4a5621b736f` | #52410 | [Fix] sampling: Keep the custom logit processor when SynthID fuses the decode sample | NO-OP — SynthID not used |
+| `5db474a0069a` | #44806 | [Fix] diffusion/minimax-h3: fix AdaLN cache slot leak on preparation failure | NO-OP — diffusion |
+| `86e6656e9aa2` | #49571 | [Feat] flashinfer-autotune: Capture decode graphs from stored tactics only | NO-OP — flashinfer backend not on this line (b12x/FlashMLA) |
+| `9ea1fd7a2c2a` | #51778 | [Fix] gemma4: Scope Triton image masks to sliding layers | NO-OP — other model |
+| `ec9cf4d31a46` | #51822 | [Fix] multimodal: Decode standard CUDA JPEG inputs as RGB | NO-OP — multimodal |
+| `c17ee6f30b6f` | #40583 | [Perf] [AMD] diffusion/norm: Pick the wave count per hidden size in diffusion FlyDSL norm | NO-OP — AMD diffusion |
+| `6505c6ed0698` | #53656 | [CI] permissions: Narrow delegated access to shared runners | NO-OP — CI |
+| `099d6a579215` | #53651 | [Doc] blogs: Sync LMSYS SGLang blog cards | NO-OP — docs |
+| `5196f54e650a` | #52863 | [Feat] disaggregation: Support DSA cache layer splitting with NIXL | NO-OP — PD disaggregation (late landing, 04:19:26Z) |
+| `92dc47cf9bb3` | #46614 | [Refactor] pd: Extract NixlTransport behind the common Transport interface | NO-OP — PD disaggregation (late landing, 04:18:14Z) |
+
+### Cross-checks
+
+- **Census**: delta window base = #44 poll end (`00:17:32Z`); census page 1 returned 18 commits,
+  oldest `099d6a579215` (`00:34:25Z`, ~17 min after the poll) — no missed window. Head-5
+  re-check then caught a **mid-run push**: `92dc47cf9bb3` (`04:18:14Z`) + `5196f54e650a`
+  (`04:19:26Z`) landed after the census fetch — triaged above, both PD-disaggregation NO-OPs;
+  slice total = 18 + 2 = **20**; **1506 + 20 = 1526** window total ✓.
+- Keyword counter 92 → 91 (−1): slide-out noise per the non-monotone rule (decorative since
+  #35); slice carries 1 hand-counted hit (#53622, false positive) — material rows found by
+  per-commit subject reading, not keywords.
+- All manual core responses valid JSON, no rate-limit stubs.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping grows from #44**: (a) **#50032 is now absorbed-by-pin** — drop it from
+   the bp-candidate list, add **`SGLANG_OPT_FREEZE_ENV_READS`** to the pin env audit, and
+   re-baseline the decode measurement expectations (scheduler host-work only; verify-sync gap
+   untouched); (b) add **#43917** as watch/pin-evaluation (dsa TileLang decode topk — confirm
+   on-path at the pin before considering a decode A/B). Prior items (#48850, #49625,
+   #53348/#53453, #52957, #52406, #52964, #53464) stand.
+3. **Operator**: (a) `gh` CLI re-auth still outstanding (**45th run**); (b) Orca gap from #38
+   still under investigation; (c) **nothing needs a window today** — #50032's merge is good news
+   for the next pin, not an event for bp5; decode gap attribution (dspark verify host-sync)
+   unchanged.
