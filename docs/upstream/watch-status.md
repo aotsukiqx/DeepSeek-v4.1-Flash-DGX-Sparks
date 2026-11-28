@@ -4798,3 +4798,87 @@ Residual individually-read NO-OPs:
 3. **Operator**: (a) `gh` CLI re-auth still outstanding (**46th run**); (b) Orca gap from #38
    still under investigation; (c) **nothing needs a window today** — both material rows are
    next-pin absorbs, not bp5 events; decode gap attribution (dspark verify host-sync) unchanged.
+
+## 2026-11-28T12:17Z (2026-11-28 20:17 +08) — watch run #47
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~11 s — log `12:17:27Z`–`12:17:38Z`,
+`fetch_rc=0`, all legs first attempt. Alert body the standing trigger set only (#49173
+closed + 2 comments; 97/1000 keyword hits — saturated/decorative since #35). `gh auth status` →
+**token for `aotsukiqx` invalid** (**47th consecutive REST-only run**); steps 2–3 on REST
+equivalents throughout.
+
+**Continuity**: clean — #46 (`08:17:17Z`) → this run (`12:17:27Z`), both on-slot. No push
+backlog: `origin/main..main` empty before this run (local head `de56719` = run #46's commit).
+
+**Budget**: ~23 core requests this hour (script 12: 2 issue + 10 census pages; manual 11:
+1 census page + 5 standing-PR reads + 3 commit details + 1 PR read (#50787) + 1 head-5
+re-check; #49174 reference search on the separate search quota).
+
+### Issues / PR — issue delta zero; five watched heads frozen
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **forty-seventh run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since
+  run #3); no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **forty-seventh
+  silent run**. Reference search re-run this window (search quota): still exactly one
+  referencing PR, **#49306 open/unmerged** (`head 4e1544039e3f`, `updated_at` frozen
+  2026-11-09) — no change.
+- **Standing open PRs — five heads byte-identical to #46, none merged**: #51636 `f729dcac3524`,
+  #51681 `f5b34e4938b6`, #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`, #51692 `1fb31a8d9080`
+  (`updated_at` frozen on all five).
+
+### sglang main — 16 new commits; 1 material (JIT kernel correctness audit)
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `22de5c4b8f43` | #50787 | [Fix] jit: Correctness and host-check fixes across JIT CUDA kernels | **pin-migration** — 28-file audit batch, explicitly "without changing kernel math, tiling or NaN behaviour". On our surfaces: `deepseek_v4/store.cuh` empty-batch guard (`num_tokens==0` early return), `deepseek_v4/flashmla_sched_meta.cuh` optional-input device-matcher fix, `deepseek_v32/indexer_k.cuh` PDL ordering race (`positions` read moved after `PDLWaitPrimary`; the racing producer is the DCP `index_select` grid — expected unreachable at TP4/no-CP, confirm at apply time), SM120 host checks (`sm120_fp8_gemv` +16 B alignment via `ensure_alignment`, `fp8_blockwise_scaled_mm_sm120` previously-unchecked output shape + scale layouts), `speculative/sampling.cuh` `TreeSpeculativeSamplingTargetOnly` int64 prob offsets ("wrong accepts at large `bs * draft * vocab`" — overflow needs `bs*draft ≳ 2^31/vocab`, orders of magnitude above our decode bs; verify-path-adjacent but **not** the ~44 ms host-sync gap) |
+
+Residual individually-read NO-OPs:
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `965d4bf35174` | #41871 | [Perf] [AMD] GLM-5.3-Flash: Small-M MoE kernel and sort-fused MXFP4 quant for decode | NO-OP — AMD, other model |
+| `a8411498154f` | #53717 | [Fix] [NPU] ci: Fix Indexer test fixtures and move NPU unit tests to extra-a | NO-OP — NPU CI tests (keyword `indexer` false positive) |
+| `0d311f2508d8` | #44416 | [Perf] [AMD] GLM-5.3-Flash: One-launch MoE router and narrower KDA V tile for MTP verify | NO-OP — AMD, other model (keyword `verify` false positive) |
+| `84d6cf2b22fa` | #48648 | [Perf] [AMD] Qwen4-Exp/HC: Fuse decode-sized hyper-connection norm and inject into FlyDSL mix | NO-OP — AMD, other model |
+| `3a4e48b168c0` | #52858 | [Feat] disaggregation: Support page-sharded DSA KV transfers with NIXL | NO-OP — PD disagg off; third NIXL/disagg landing today (with #46614, #52863 from run #45) — the disagg churn cluster keeps growing for pin merge-conflict expectations |
+| `a9d2d835385b` | #52996 | [Refactor] grpc: Remove the deprecated sglang.runtime.v1 bridge | NO-OP — opt-in bridge deleted (−846 `grpc_bridge.py`, ~3.4K lines of rust `sglang-grpc`); anchor churn only (`entrypoints/engine.py` −47, `http_server.py` −67, `environ.py` +8/−5, `docker/Dockerfile`) |
+| `a1e4af13952a` | #53321 | [Feat] sgl-router: Answer a one-token PD request on prefill alone | NO-OP — Rust router not deployed |
+| `d1985d4ed07d` | #51435 | [Fix] diffusion: Load Kohiya/musubi Qwen-Image and Z-Image LoRAs | NO-OP — diffusion |
+| `eb59d7126485` | #51285 | [Fix] mamba: Use 64-bit chunk offsets in packed prefill | NO-OP — mamba |
+| `f0720cce160c` | #51449 | [Fix] attention: Read the sliding-window tree mask at the window's columns in the unified extend kernel | NO-OP — Triton unified extend kernel; our attention runs b12x/FlashMLA (same class as #46214, run #1: recheck only if a pin flips the backend); `extend_attention.py` +4/−1 |
+| `81fc4f866c08` | #52115 | [Fix] kimi-k3: Prepare the fused KDA decode kernel only on CUDA | NO-OP — other model |
+| `ce448abdd447` | #50944 | [Refactor] multimodal_gen: Share request-size alignment across sampling params (1/5: hook + Anima) | NO-OP — mm-gen frontend; first of a 5-part series — watch later parts for core-sampling churn post-#52565 |
+| `1840464670c9` | #52304 | [Fix] awq: Match modules_to_not_convert against a fused layer's shards | NO-OP — AWQ not on line |
+| `6d4f5750618f` | #52305 | [Fix] compressed-tensors: Expand fused layers in the ignore list without a packed_modules_mapping | NO-OP — compressed-tensors not on line |
+| `2800baa29705` | #51146 | [Perf] [NVIDIA] allreduce: Stop auto-enabling FlashInfer AllReduce Fusion on SM90 | NO-OP — SM90-scoped gating change; SM12x behavior untouched |
+
+### Cross-checks
+
+- **Census**: delta window base = #46 poll end (`08:17:31Z`); census page 1 — #46 head
+  `19ef10682e6e` found at index 16, all 16 new shas above it contiguous; oldest new
+  `965d4bf35174` @ `08:35:24Z` (~18 min after the poll) — no missed window. Slice = 16;
+  **1552 + 16 = 1568** window total ✓. Head-5 re-check after triage: head still
+  `2800baa29705` (`11:18:19Z`) — no mid-run push.
+- Keyword counter 95 → 97 (+2): decorative since #35. Hand-counted over the slice: exactly
+  2 hits (#53717 `indexer`, #44416 `verify`), **both false positives**; the material row
+  (#50787) is keyword-invisible — found by per-commit subject reading, per the standing rule.
+- All manual core responses valid JSON, no rate-limit stubs; 3 commit-detail + 6 PR JSONs
+  parsed.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping grows from #46**: add **#50787** (`22de5c4b8f43`) to the pin absorb
+   list — kernel correctness/guard batch touching `deepseek_v4` store/sched-meta, SM120 fp8
+   GEMV/GEMM host checks, and the speculative tree-sampling int64 fix; confirm at apply time
+   whether the `indexer_k` PDL race is reachable without DCP (expected: not at TP4/no-CP).
+   Prior items (#50032 absorbed-by-pin + `SGLANG_OPT_FREEZE_ENV_READS` env audit, #43917
+   watch, #52565 penaltylib retarget + `urllib3>=2.3` floor, #48850, #49625, #53348/#53453,
+   #52957, #52406, #52964, #53464) stand.
+3. **Operator**: (a) `gh` CLI re-auth still outstanding (**47th run**); (b) Orca gap from #38
+   still under investigation; (c) **nothing needs a window today** — #50787 is a next-pin
+   absorb (correctness hardening, no perf claim on our path); decode gap attribution (dspark
+   verify host-sync) unchanged: the tree-sampling int64 overflow fix is out of reach at our
+   batch scale and does not touch the sync site.
