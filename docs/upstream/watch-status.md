@@ -4947,3 +4947,65 @@ search on the separate search quota. All responses valid JSON, no rate-limit stu
    still under investigation; (c) **nothing needs a window today** — window was pure
    diffusion/mooncake churn, none of it on the serving line; decode gap attribution (dspark
    verify host-sync) unchanged.
+
+## 2026-11-28T20:17Z (2026-11-29 04:17 +08) — watch run #49
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~11 s — log `20:17:18Z`–`20:17:28Z`,
+`fetch_rc=0`, all legs first attempt. Alert body the standing trigger set only (#49173
+closed + 2 comments; keyword counter decorative since #35). `gh auth status` → **token for
+`aotsukiqx` invalid** (**49th consecutive REST-only run**); steps 2–3 on REST equivalents
+throughout.
+
+**Continuity**: clean — #48 (`16:17:18Z`) → this run (`20:17:18Z`), both on-slot; no log
+gaps since #38's wipe. No push backlog: `origin/main..main` empty before this run (local
+head `99c9cec` = run #48's commit).
+
+**Budget**: ~21 core requests this hour (script 12: 2 issue + 10 census pages; manual 9:
+1 census page + 1 commit detail (#53398) + 6 PR reads + 1 head re-check). All responses
+valid JSON, no rate-limit stubs.
+
+### Issues / PR — issue delta zero; six watched heads frozen
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **forty-ninth run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since
+  run #3); no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **forty-ninth
+  silent run**. Sole referencing PR **#49306 open/unmerged** (`head 4e1544039e3f`,
+  `updated_at` frozen 2026-11-09) — no change.
+- **Standing open PRs — heads byte-identical to #48, none merged**: #51636 `f729dcac3524`,
+  #51681 `f5b34e4938b6`, #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`, #51692
+  `1fb31a8d9080` (`updated_at` frozen on all five).
+
+### sglang main — 5 new commits; 0 material (all NO-OP)
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `d52beb86d73a` | #37449 | [Fix] security/multimodal: Redact media from loader errors | NO-OP — mm loader error-message hardening; multimodal off our serving surface |
+| `3a2a5673358e` | #53398 | [Feat] paged-experts: runners that sum the top-k outputs themselves | NO-OP — file list verified: all 5 code files inside `layers/moe/paged_experts/` (opt-in backend, off the TP4 FlashMLA/DeepGEMM line) + its own unit test + docs; no shared-runner anchor churn |
+| `7c483341e819` | #53781 | [CI] hicache: Set Qwen3.5 file-backend page size explicitly | NO-OP — CI fixture, other model, hicache off |
+| `c8bade97b03a` | #48932 | [Feat] [Apple] mps: Size the Unlimited-OCR v2 KV pool in document windows and add an opt-in warmup | NO-OP — Apple MPS backend, other model |
+| `0b4e6db13332` | #53247 | [Feat] diffusion/scheduler: Support per-request batching policies | NO-OP — diffusion |
+
+### Cross-checks
+
+- **Census**: delta window base = #48 poll end (`16:17:33Z`); census page 1 — #48 head
+  `8f77620bfa72` found at index 5, all 5 new shas above it contiguous; oldest new
+  `d52beb86d73a` @ `17:10:55Z` (~53 min after the poll) — no missed window. Slice = 5;
+  **1574 + 5 = 1579** window total ✓. Head re-check after triage: head still
+  `0b4e6db13332` (`18:54:45Z`) — no mid-run push.
+- Keyword counter 97 → 97 (0): decorative since #35. Zero keyword hits in slice;
+  0 material rows — per-commit subject reading confirms no misses.
+- Batch integrity: 1 commit-detail + 6 PR JSONs + 2 census fetches all parsed.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST +
+   this checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping unchanged from #48** (zero new material rows): prior items stand
+   (#50787 JIT audit, #52565 penaltylib retarget + `urllib3>=2.3` floor, #50032 +
+   `SGLANG_OPT_FREEZE_ENV_READS` env audit, #43917 dsa TileLang watch, #48850, #49625,
+   #53348/#53453, #52957, #52406, #52964, #53464).
+3. **Operator**: (a) `gh` CLI re-auth still outstanding (**49th run**); (b) **nothing
+   needs a window today** — slice was mm-hardening/paged-experts-backend/CI/MPS/diffusion,
+   none of it on the serving line; decode gap attribution (dspark verify host-sync)
+   unchanged.
