@@ -4708,3 +4708,93 @@ Residual individually-read NO-OPs:
    still under investigation; (c) **nothing needs a window today** — #50032's merge is good news
    for the next pin, not an event for bp5; decode gap attribution (dspark verify host-sync)
    unchanged.
+
+## 2026-11-28T08:17Z (2026-11-28 16:17 +08) — watch run #46
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~15 s — log `08:17:17Z`–`08:17:31Z`,
+`fetch_rc=0`, all legs first attempt. Alert body the standing trigger set only (#49173
+closed + 2 comments; 95/1000 keyword hits — saturated/decorative since #35). `gh auth status` →
+**token for `aotsukiqx` invalid** (**46th consecutive REST-only run**); steps 2–3 on REST
+equivalents throughout.
+
+**Continuity**: clean — #45 (`04:17:11Z`) → this run (`08:17:17Z`), both on-slot. Orca-gap
+investigation item from #38 unchanged (no new gap). No push backlog: `origin/main..main` empty
+before this run (local head `242aa23` = run #45's commit, pushed).
+
+**Budget**: ~23 core requests this hour (script 12: 2 issue + 10 census pages; manual 11:
+1 census page + 3 commit details + 6 PR reads + 1 head-5 re-check; #49174 reference search on
+the separate search quota).
+
+### Issues / PR — issue delta zero; five watched heads frozen
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **forty-sixth run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since run #3);
+  no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **forty-sixth silent
+  run**. Reference search re-run this window (search quota): still exactly one referencing PR,
+  **#49306 open/unmerged** (`head 4e1544039e3f`, `updated_at` frozen 2026-11-09) — no change.
+- **Standing open PRs — five heads byte-identical to #45, none merged**: #51636 `f729dcac3524`,
+  #51681 `f5b34e4938b6`, #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`, #51692 `1fb31a8d9080`
+  (`updated_at` frozen on all five).
+
+### sglang main — 26 new commits; 2 material (sampling-state rewrite, core dep floor)
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `121824f3937c` | #52565 | [Refactor] sampling: Keep each request's sampling state in one table written at admission | **pin-migration** — structural rewrite of the sampling surface (30 files): **deletes `sampling/sampler_params.py`**, adds `sampling/sampling_params_pool.py` (+243), rewrites `sampling/penalties.py` (+106/−73), slims `sampling_batch_info.py` (−59/+24), churns `scheduler.py`/`schedule_batch.py`, rewrites the watermarking adapters. Consequences: (a) the **penaltylib absorb cluster retargets again** (#47020/#51788/#52054/#52035 — penalties surface now the pool + rewritten `penalties.py`); (b) **supersedes the #52570 watch item** (sampler-params reuse for unchanged batches → now an admission-written table, structural, not a bp axis); (c) lands on the same surface as #50032's `copy_for_forward` fast path (both land in the next pin — profile decode host-work **once** with both present, don't attribute between them) |
+| `301a3efab6a7` | #51738 | [Fix] security/media: Block SSRF through client media URLs in the diffusion and LLM servers | **pin-migration (dependency)** — adds core dep floor **`urllib3>=2.3`** to **all five** `pyproject*.toml` (+3 each; `httpcore>=0.17.2`/`httpx` go only to the diffusion extra). Wheel-matrix audit item for the next image (urllib3 is pure-python/universal — no arch risk, floor-raise only). The SSRF block itself (`srt/multimodal/media_io.py` +346/−34 + `media_networks.json` private-net list) is **inert on this line** — DSV4.1-Flash is text-only, media URL path unreachable; not a bp candidate |
+
+Residual individually-read NO-OPs:
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `19ef10682e6e` | #46268 | [Fix] deterministic: Run the MoE routing functions eagerly in batch-invariant mode | NO-OP — batch-invariant/deterministic mode not enabled (no `deterministic` flag in any launch script/config in this checkout); note `layers/moe/topk.py` +41/−4 anchor churn on the MoE routing surface |
+| `b38abf4280b4` | #53299 | [Perf] [NVIDIA] inkling2: Fuse SM120 block attn_res, loop controller, and RMSNorm | NO-OP — other model (keyword false positive) |
+| `d03a734b9387` | #53302 | [Perf] [NVIDIA] inkling2: Size SM12x SWA decode/verify tiles to fit one SM wave | NO-OP — other model (keyword false positive) |
+| `7e1dcc35ccf8` | #53668 | [CI] [NPU] docker: Bump sgl-kernel NPU tag to 2026.11.0.post17 | NO-OP — NPU image tag, not our CUDA wheel matrix |
+| `dbdc887c3e77` | #52965 | [Feat] load-report: Carry the storage backup token counters in /v1/loads | NO-OP — counters only; storage tier off |
+| `f73ab3516e04` | #48657 | [Fix] rl: One tensor weight payload per engine rank under pipeline parallelism | NO-OP — RL rollout + PP, neither on line |
+| `2a33ca092aef` | #53192 | [Fix] scheduler: Share one prefill-load definition between the shortest-prefill-first backlog and /v1/loads | NO-OP — policy-gated (`fcfs` here; no SPF backlog); `scheduler.py` anchor-churn note for the pin |
+| `87a99e7717b7` | #50889 | [Feat] [NPU] hicache: Use kv_exchange for MHA KV and Mamba state transfers | NO-OP — NPU + HiCache |
+| `4366413b5d51` | #51940 | [Fix] diffusion: Keep MiniMax-H3's Qwen3-VL vision tower independent of the encoder TP width | NO-OP — diffusion |
+| `1c807e03278b` | #51501 | [Fix] diffusion/loader: Fix direct GPU loading of VAEs with non-persistent buffers | NO-OP — diffusion |
+| `9bf68a01006c` | #52068 | [Feat] [NPU] dsa: Shard indexer requests in Decode and Verify | NO-OP — NPU-scoped (keyword false positive) |
+| `77ea01507438` | #52955 | [Fix] rust-server: Always send output_ids on /generate frames, empty without tokens | NO-OP — Rust frontend (opt-in) |
+| `8bbea1785b0f` | #53691 | [Fix] scheduler: Keep deterministic mamba prefill cuts on the kernel chunk grid | NO-OP — mamba + deterministic mode |
+| `f813357e5203` | #53323 | [Feat] [NPU] kimi-k3.1: Support DSA cache layer splitting and prefetch | NO-OP — NPU, other model |
+| `02bb0be8eaa5` | #52962 | [Feat] metrics: Export load-scaled shortest-prefill-first backlog, boundary and budget gauges | NO-OP — policy-gated (`fcfs` ⇒ SPF backlog gauge reads zero; `--enable-metrics` is live but these gauges are inert) |
+| `23fcc4d74361` | #52707 | [Fix] test: Pin Python mode in the native gRPC multi-tokenizer rejection test | NO-OP — test |
+| `38eae8b0574e` | #52743 | [Feat] [AMD] kernels: Add a TLX kernel backend and move the TLX kernels into their operator groups | NO-OP — AMD |
+| `fd7f03b2ef45` | #53543 | [Test] [NPU] qwen3.6-27b: fix the 16k perf OOM and the GPQA W8A8 accuracy drift | NO-OP — NPU test |
+| `a995caa8fa1c` | #48874 | [Fix] [NPU] mooncake: Pair DSV4 and MLA KV buffers by global layer ID | NO-OP — NPU + mooncake L3 (keyword false positive) |
+| `6218bc134965` | #51573 | [Feat] classify: Return per-token predictions for token classifiers | NO-OP — classifier frontend |
+| `e5d5f4b02e0f` | #53660 | [Perf] beam-search: Fewer host syncs; opt-in SM120 QuACK GEMM and split-KV | NO-OP — beam search off-line; sync removals outside the verify site are not credit (§3c); keyword false positive |
+| `8355306d9a12` | #44526 | [Feat] linker: Support runtime attach and detach of the unified cache external linker | NO-OP — unified cache not enabled |
+| `e6e6915f7bda` | #53689 | [Fix] rust-server: Fix test_rust_server_startup after #53454 by raising its context length to 8 | NO-OP — Rust frontend test |
+| `c9baed35b175` | #53659 | [Perf] beam-search: Replay all-beam decode batches as CUDA graphs | NO-OP — beam search |
+
+### Cross-checks
+
+- **Census**: delta window base = #45 poll end (`04:17:25Z`); census page 1 — all 20 of #45's
+  recorded shas found **contiguous** at indices 26–45 (head keyed on `5196f54e650a` @ 26, the
+  lowest index — layout caveat applied); slice = 26; **1526 + 26 = 1552** window total ✓.
+  Head-5 re-check after triage: head still `19ef10682e6e` (`08:16:23Z`) — no mid-run push.
+- Keyword counter 91 → 95 (+4): decorative since #35. Hand-counted over the slice: ~5 hits
+  (#53299, #53302, #53660, #48874, #52068), **all false positives**; both material rows
+  (#52565, #51738) keyword-invisible — found by per-commit subject reading.
+- All manual core responses valid JSON, no rate-limit stubs; batch-fetch integrity asserted
+  (9 saved JSONs, all parsed).
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping grows from #45**: (a) **#52565** — retarget the penaltylib absorb
+   cluster (#47020/#51788/#52054/#52035) onto the sampling-params-pool layout, drop the #52570
+   watch item (superseded, structural), and re-profile decode host-work once with #50032 present
+   (same files, same pin); (b) **#51738** — add `urllib3>=2.3` to the wheel-matrix audit
+   (pure-python floor, no arch risk). Prior items (#48850, #49625, #53348/#53453, #52957,
+   #52406, #52964, #53464, #43917, `SGLANG_OPT_FREEZE_ENV_READS` env audit) stand.
+3. **Operator**: (a) `gh` CLI re-auth still outstanding (**46th run**); (b) Orca gap from #38
+   still under investigation; (c) **nothing needs a window today** — both material rows are
+   next-pin absorbs, not bp5 events; decode gap attribution (dspark verify host-sync) unchanged.
