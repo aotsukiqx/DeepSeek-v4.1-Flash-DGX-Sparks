@@ -4537,3 +4537,86 @@ page + 1 head-5 re-check + 6 PR reads) — a third of 60.
    #52957 kv-pool gauge); this slice adds nothing.
 3. **Operator**: (a) `gh` CLI re-auth still outstanding (**43rd run**); (b) Orca gap from #38
    still under investigation; (c) **nothing needs a window today** — zero material rows.
+
+## 2026-11-28T00:17Z (2026-11-28 08:17 +08) — watch run #44
+
+**Tooling**: `scripts/verify/upstream_watch.sh` rc=0, ~17 s — log `00:17:16Z`–`00:17:32Z`,
+`fetch_rc=0`, all legs first attempt. Alert body the standing trigger set only (#49173
+closed + 2 comments; 92/1000 keyword hits — saturated/decorative since #35). `gh auth status` →
+**token for `aotsukiqx` invalid** (**44th consecutive REST-only run**); steps 2–3 on REST
+equivalents throughout.
+
+**Continuity**: clean — #43 (`20:17:16Z`) → this run (`00:17:16Z`), both on-slot (the
+`00:17:xxZ` log block is this run, initiated 08:17 +08). Orca-gap investigation item from #38
+unchanged (no new gap; all six 11-27 slots + this run present since the 11-26 wipe).
+
+**Budget**: ~24 core requests this hour (script 12: 2 issue + 10 census pages; manual 12:
+1 census page + 5 commit details + 6 PR reads — 36/60 remaining at the close, head-5 re-check
+inclusive).
+
+### Issues / PR — zero delta on both
+
+- **#49173** — closed (`completed`), `comments=2`, `updated_at 2026-11-09T07:26:52Z` —
+  **forty-fourth run** identical. Fix PR #49182 merged as `5e6995dd0953` (recorded since run #3);
+  no new maintainer comments ⇒ step 2 no-op.
+- **#49174** — open, **0 comments**, `updated_at 2026-11-08T14:34:50Z` — **forty-fourth silent
+  run**. No issue-reference search this run (standing result #49306 unchanged since 11-09;
+  budget-saver).
+- **Standing open PRs — six heads byte-identical, none merged**: #51636 `f729dcac3524`,
+  #51681 `f5b34e4938b6`, #50049 `18eb2f92fff2`, #44028 `a61b6fe9e7e9`, #51692 `1fb31a8d9080`,
+  #50032 `a84711506835`. #50032 `updated_at` drifted to `11-27T23:10:23Z` with an unchanged head
+  — metadata-only (comment/review/label), not a content delta; third consecutive window with no
+  main-merge refresh on #50032/#51692.
+
+### sglang main — 22 new commits; 4 material (pin-migration / watch)
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `e8317f420c59` | #52406 | [Refactor] sampling: Run decode and every speculative verify through one stage order | **pin-migration** — extends the #52159/#52164/#52174/#52184 verify-refactor cluster directly onto the dspark site: `dspark_components/dspark_verify.py` +11/−16, `dspark_worker_v2.py` +21/−53, `dspark_sampling_accept_graph.py` +3, plus `sampling/sampling_pipeline.py` +269/−27, `sampling/verify_accept.py` −22, `sampling/penalties.py` +7, `target_verify.py` emptied (−120), `eagle_utils.py`/`eagle_worker_common.py` large. No host-sync removal claimed ⇒ decode-gap attribution unchanged; r3 V1 revert (#48833) conflict surface grows **again**; also grows the `penalties.py` absorb cluster (#47020/#51788/#52054/#52035) |
+| `6547f87787e3` | #52964 | [Fix] server-args: Raise the prefill token budget to the chunked prefill size | **watch / pin-evaluation** — default raise on the prefill axis (migration-#2-sensitive). Local grep: no scheduler prefill-token-budget arg set anywhere in our launch configs (only adapter-internal `CHUNKED_PREFILL_SIZE` env in `adapter/moe_b12x_next.py`) ⇒ line runs the default ⇒ live behavioral delta at next pin. Anchors on `arg_groups/fields/schedule.py`/`memory_hook.py` (post-pin layout) — not a straight bp; measure, don't patch |
+| `ce4518faada6` | #53453 | [Refactor] attention: Rename length names that collide with the row-width vocabulary | **pin-migration** (naming churn) — grows the #53348 row-width cluster: renames inside `dsa_indexer.py` (3/3), `dsa_indexer_kpool.py` (2/2), `dsa_backend.py` (2/2), `graph_variants.py` (4/4) — pure renames but they churn bp anchor lines on the DSA surface; bulk of the diff is AMD aiter + qwen4 (NO-OP) |
+| `93c05603f8cd` | #53464 | [Refactor] mem_cache: Size every decode's write-ahead with one set of functions | **pin-migration** — mem_cache structural class: `mem_cache/allocation_sizing.py` +37/−100, `pool_configurator.py`, `schedule_batch.py`, `spec_info.py`/`dflash_info_v2.py` +66/−10, `uno_info.py`. Touches kv-pool sizing surface (line pool ~6.47M); re-check pool-configurator deltas at pin |
+
+Residual individually-read NO-OPs:
+
+| sha | PR | subject | class |
+|---|---|---|---|
+| `963675078b11` | #53115 | [Feat] xing4_0: Forward unknown tool calls and number calls by response order | NO-OP — xing4_0 model frontend, not DSV4.1 (the #49625 dynamic-tools analogue but model-scoped) |
+| `aac1ef2cc86a` | #52551 | [Fix] speculative: Add an NGRAM draft-input builder for PD decode | NO-OP — ngram drafter + PD disaggregation, neither on this line (`spec_info.py` +6 additive only) |
+| `7826bbdfc857` | #43480 | [Perf] [AMD] DSV4.1: Fuse wo_b's GEMM with its all-reduce via mori cco on gfx950 | NO-OP — AMD gfx950 arch-scoped; the slice's only "DSV4.1" keyword hit, false positive |
+| `507ac7e2da14` | #51728 | [Feat] weight_cache: Add the load-diff format: walk, storages, values as data | NO-OP — opt-in load-diff format; we load local NFS weights |
+| `2940ffed92a6` | #52961 | [Feat] observability: Report cumulative storage-prefetch token counters in the load snapshot | NO-OP — storage-prefetch counters inert with the host tier off |
+| `1e38b0722218` | #53294 | [Feat] rust-server: Warm a VLM up with its image on both frontends, P/D prefill included | NO-OP — Rust frontend (opt-in, standing class) |
+| `37a52b4427ce` | #39236 | [Perf] disaggregation: Vectorize staging gather/scatter for aligned KV buffers | NO-OP — PD disaggregation |
+| `c37fc5f33faf` | #47920 | [Fix] qwen: Support prefill CP with whole-expert EP and optimize NIXL KV transfers | NO-OP — qwen + CP/EP |
+
+Grouped NO-OPs (6): CI/test-only `1b81e8331bb0` (#53634), `75449909b64a` (#53642),
+`34e138e79f94` (#53632), `2ce5c59a8f52` (#53633), `5749fac86ae9` (#53594), `d13cf59d83a8`
+(#53608); docs/cookbook `8014ea5c609d` (#52935); diffusion `0120567409b1` (#48890),
+`c3fb73c7f7e5` (#52223), `250497026598` (#32848).
+
+### Cross-checks
+
+- **Census**: page 1 (100) carries the #43 head `4f1fa3ad050c` at index 22 ⇒ `new = 22`;
+  **1484 + 22 = 1506** window total ✓. Head-5 re-check stable `963675078b11` (23:59:23Z) — no
+  mid-pagination push. Oldest new commit `93c05603f8cd` (20:39:28Z) landed ~21 min after the #43
+  poll (20:17:30Z) — no missed window.
+- **Coverage**: 4 material + 8 residual + 6 CI/test + 1 docs + 3 diffusion = 22 = `new` ✓; every
+  `new[]` sha backticked above.
+- Keyword counter 91 → 92 (+1): slice carries 2 hand-counted hits (#43480 "DSV4.1" false
+  positive, #52406 "verify" material) — counter delta is noise per the non-monotone rule; slice
+  read per-commit, 4 material rows (3 of them keyword-invisible: `penalties`/`row-width`/
+  `mem_cache` naming).
+- All 12 manual core responses valid JSON, no rate-limit stubs.
+
+### Action items
+
+1. **No maintenance window triggered; nothing executed against the fleet.** GitHub REST + this
+   checkout only — no SSH, no docker, no build, no serve, no schedule change.
+2. **Next-pin bookkeeping grows from #43**: add (a) #52406 to the verify-refactor-cluster
+   re-derive list (r3 V1 revert #48833 conflicts + decode re-profile), (b) #52964 prefill-budget
+   default delta — prefill-gate re-baseline candidate, (c) #53453/#53464 anchor-churn on
+   dsa_indexer / mem_cache sizing. Prior items (#48850, #49625, #53348, #52957) stand.
+3. **Operator**: (a) `gh` CLI re-auth still outstanding (**44th run**); (b) Orca gap from #38
+   still under investigation; (c) **nothing needs a window today** — all four material rows are
+   next-pin bookkeeping, none is a live defect on the bp5 line.
